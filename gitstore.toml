@@ -1,0 +1,23 @@
+version = 1
+platforms = ["windows","linux"]
+notes = "Completa .env.local con PostgreSQL y Storage de desarrollo. Configura Resend si necesitas probar el formulario de contacto."
+
+[[requirements]]
+name = "Node.js 24"
+check = ["node","-e","const [major, minor] = process.versions.node.split('.').map(Number); console.log(process.version); if (!(major === 24)) process.exitCode = 1;"]
+stages = ["setup","build","run"]
+
+[[requirements]]
+name = "pnpm 11"
+check = ["pnpm","--version"]
+stages = ["setup","build","run"]
+
+[[requirements]]
+name = "Configuración local de Payload y Storage"
+check = ["node","--env-file=.env.local","-e","const env = process.env; if (!([\"DATABASE_URL\",\"PAYLOAD_SECRET\",\"SUPABASE_STORAGE_BUCKET\",\"SUPABASE_STORAGE_REGION\",\"SUPABASE_STORAGE_ACCESS_KEY_ID\",\"SUPABASE_STORAGE_SECRET_ACCESS_KEY\",\"SUPABASE_STORAGE_ENDPOINT\"].every(key => env[key]?.trim()))) { console.error('Revisa las variables requeridas en .env.local con la ayuda del README.'); process.exitCode = 1; }"]
+stages = ["run"]
+
+[pipeline]
+setup = [["pnpm","install","--frozen-lockfile"]]
+run = ["pnpm","run","dev","--hostname","127.0.0.1","--port","4320"]
+browser_url = "http://127.0.0.1:4320"
